@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>정보보안기사 필기 퀴즈</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #1a1a2e; min-height: 100vh; }
+  button { font-family: inherit; border: none; outline: none; background: none; }
+  button:focus-visible { outline: 2px solid #4f8ef7; outline-offset: 2px; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const THEME = {
+  bg: '#f5f6fa', card: '#ffffff', surface: '#eef0f7',
+  primary: '#4f8ef7', primaryLight: '#e8f0fe', primaryText: '#1a56db',
+  success: '#16a34a', successLight: '#dcfce7', successBorder: '#86efac',
+  danger: '#dc2626', dangerLight: '#fee2e2', dangerBorder: '#fca5a5',
+  warning: '#d97706',
+  text: '#1a1a2e', textSub: '#6b7280', textMuted: '#9ca3af',
+  border: '#e5e7eb', borderStrong: '#d1d5db',
+  info: '#0ea5e9', infoLight: '#e0f2fe',
+};
+
+const allQuestions = {
+  "1과목: 암호학": [
+    { q: "다음 중 대칭키 암호화 알고리즘이 아닌 것은?", options: ["AES", "DES", "RSA", "SEED"], answer: 2, explanation: "RSA는 공개키(비대칭키) 암호화 알고리즘입니다. AES, DES, SEED는 모두 대칭키 알고리즘입니다." },
+    { q: "AES 알고리즘의 블록 크기는?", options: ["64비트", "128비트", "192비트", "256비트"], answer: 1, explanation: "AES는 블록 크기가 128비트로 고정되어 있으며, 키 길이는 128/192/256비트를 지원합니다." },
+    { q: "해시 함수의 특성이 아닌 것은?", options: ["일방향성", "충돌 저항성", "가역성", "고정 출력 길이"], answer: 2, explanation: "해시 함수는 단방향으로, 복호화(가역성)가 불가능합니다." },
+    { q: "전자서명이 제공하는 보안 서비스가 아닌 것은?", options: ["무결성", "부인방지", "기밀성", "인증"], answer: 2, explanation: "전자서명은 무결성, 부인방지, 인증을 제공하지만 기밀성은 암호화가 담당합니다." },
+    { q: "PKI에서 인증서의 유효성을 실시간 확인하는 프로토콜은?", options: ["CRL", "OCSP", "LDAP", "X.509"], answer: 1, explanation: "OCSP(Online Certificate Status Protocol)는 인증서 폐기 상태를 실시간으로 확인합니다." },
+    { q: "DES의 키 길이는?", options: ["40비트", "56비트", "64비트", "128비트"], answer: 1, explanation: "DES는 56비트 키를 사용하며, 현재는 취약하여 AES로 대체되었습니다." },
+    { q: "다음 중 공개키 암호화 알고리즘은?", options: ["3DES", "ARIA", "ECC", "IDEA"], answer: 2, explanation: "ECC(Elliptic Curve Cryptography)는 타원곡선을 이용한 공개키 암호 알고리즘입니다." },
+    { q: "SHA-256의 출력 해시 길이는?", options: ["128비트", "160비트", "256비트", "512비트"], answer: 2, explanation: "SHA-256은 256비트(32바이트) 해시값을 출력합니다." },
+    { q: "Rainbow Table 공격에 효과적인 방어 방법은?", options: ["긴 패스워드 사용", "Salt 추가", "해시 함수 변경", "암호화 강화"], answer: 1, explanation: "Salt는 동일한 패스워드라도 다른 해시값을 생성하게 하여 Rainbow Table 공격을 무력화합니다." },
+    { q: "SEED 알고리즘에 대한 설명으로 옳은 것은?", options: ["미국에서 개발된 알고리즘", "128비트 블록, 128비트 키", "비대칭키 알고리즘", "스트림 암호"], answer: 1, explanation: "SEED는 한국인터넷진흥원(KISA)이 개발한 블록 암호로 128비트 블록, 128비트 키를 사용합니다." },
+  ],
+  "2과목: 네트워크 보안": [
+    { q: "TCP 3-Way Handshake의 순서로 올바른 것은?", options: ["SYN → ACK → SYN-ACK", "SYN → SYN-ACK → ACK", "ACK → SYN → SYN-ACK", "SYN-ACK → SYN → ACK"], answer: 1, explanation: "TCP 연결 설정은 SYN → SYN-ACK → ACK 순서로 진행됩니다." },
+    { q: "IDS와 IPS의 가장 큰 차이점은?", options: ["탐지 방법", "능동적 차단 기능 여부", "설치 위치", "분석 속도"], answer: 1, explanation: "IPS는 IDS와 달리 공격을 실시간으로 능동적으로 차단하는 기능이 있습니다." },
+    { q: "SYN Flooding 공격은 어떤 취약점을 이용하는가?", options: ["HTTP 프로토콜", "TCP 3-Way Handshake", "UDP 패킷", "ICMP 응답"], answer: 1, explanation: "SYN Flooding은 TCP 연결 요청(SYN)을 대량으로 보내 서버의 연결 대기 큐를 고갈시킵니다." },
+    { q: "방화벽의 유형 중 응용 계층에서 동작하는 것은?", options: ["패킷 필터링", "상태 추적 방화벽", "애플리케이션 게이트웨이", "회선 게이트웨이"], answer: 2, explanation: "애플리케이션 게이트웨이(프록시 방화벽)는 OSI 7계층(응용 계층)에서 동작합니다." },
+    { q: "ARP Spoofing 공격의 목적은?", options: ["DNS 캐시 오염", "MAC 주소 위조로 트래픽 도청", "IP 주소 변조", "TCP 세션 탈취"], answer: 1, explanation: "ARP Spoofing은 공격자가 자신의 MAC 주소를 타깃의 IP와 매핑시켜 트래픽을 가로채는 공격입니다." },
+    { q: "다음 중 포트 스캐닝 도구로 가장 널리 사용되는 것은?", options: ["Wireshark", "Nmap", "Metasploit", "Snort"], answer: 1, explanation: "Nmap(Network Mapper)은 네트워크 탐색 및 포트 스캐닝에 가장 널리 사용되는 도구입니다." },
+    { q: "SSL/TLS 프로토콜이 동작하는 OSI 계층은?", options: ["네트워크 계층", "전송 계층", "세션/표현 계층", "응용 계층"], answer: 2, explanation: "SSL/TLS는 OSI 모델의 세션/표현 계층(5~6계층)에서 동작하며 전송 계층 위에서 암호화를 제공합니다." },
+    { q: "VPN의 터널링 프로토콜이 아닌 것은?", options: ["PPTP", "L2TP", "IPsec", "SMTP"], answer: 3, explanation: "SMTP는 이메일 전송 프로토콜로 VPN 터널링과 무관합니다." },
+    { q: "DNS Amplification 공격의 특징은?", options: ["작은 요청으로 큰 응답을 유발해 DDoS에 활용", "DNS 캐시를 오염시키는 공격", "DNS 서버를 다운시키는 공격", "도메인을 탈취하는 공격"], answer: 0, explanation: "DNS Amplification은 소량의 요청으로 대량의 응답을 피해자에게 유도하는 반사/증폭 DDoS 공격입니다." },
+    { q: "네트워크 침입탐지 방법 중 알려진 공격 패턴과 비교하는 방식은?", options: ["이상탐지", "시그니처 기반 탐지", "통계적 분석", "행위 기반 탐지"], answer: 1, explanation: "시그니처(패턴) 기반 탐지는 알려진 공격의 패턴(시그니처) DB와 비교하여 침입을 탐지합니다." },
+  ],
+  "3과목: 시스템 보안": [
+    { q: "버퍼 오버플로우 방어 기법이 아닌 것은?", options: ["StackGuard", "ASLR", "SSL/TLS 적용", "안전한 함수 사용"], answer: 2, explanation: "SSL/TLS는 네트워크 암호화 기술로 버퍼 오버플로우 방어와 무관합니다." },
+    { q: "루트킷(Rootkit)의 주요 목적은?", options: ["시스템 파괴", "공격자의 존재를 숨기고 지속적 접근 유지", "네트워크 트래픽 도청", "패스워드 수집"], answer: 1, explanation: "루트킷은 악성코드의 존재를 숨기고 공격자가 시스템에 지속적으로 접근할 수 있도록 하는 악성 소프트웨어입니다." },
+    { q: "리눅스에서 파일 권한 755의 의미는?", options: ["소유자 rwx, 그룹 r-x, 기타 r-x", "소유자 rwx, 그룹 rw-, 기타 r--", "소유자 rw-, 그룹 r-x, 기타 r-x", "소유자 rwx, 그룹 rwx, 기타 r-x"], answer: 0, explanation: "755 = 소유자(7=rwx), 그룹(5=r-x), 기타(5=r-x)를 의미합니다." },
+    { q: "접근 통제 모델 중 군사 보안 모델로 기밀성을 강조하는 것은?", options: ["Bell-LaPadula 모델", "Biba 모델", "Clark-Wilson 모델", "RBAC 모델"], answer: 0, explanation: "Bell-LaPadula 모델은 기밀성을 중심으로 한 군사 보안 모델로 '위로 읽기 금지, 아래로 쓰기 금지' 원칙을 따릅니다." },
+    { q: "Biba 모델이 강조하는 보안 속성은?", options: ["기밀성", "무결성", "가용성", "인증"], answer: 1, explanation: "Biba 모델은 무결성을 보호하기 위한 접근 통제 모델로 '아래로 읽기 금지, 위로 쓰기 금지' 원칙을 따릅니다." },
+    { q: "악성코드 중 자기 복제 기능이 있고 네트워크를 통해 전파되는 것은?", options: ["트로이목마", "웜", "바이러스", "스파이웨어"], answer: 1, explanation: "웜(Worm)은 숙주 파일 없이 독립적으로 자기 복제하며 네트워크를 통해 전파됩니다." },
+    { q: "SELinux의 기본 접근 통제 방식은?", options: ["임의적 접근 통제(DAC)", "강제적 접근 통제(MAC)", "역할기반 접근 통제(RBAC)", "속성기반 접근 통제(ABAC)"], answer: 1, explanation: "SELinux는 강제적 접근 통제(MAC) 기반의 리눅스 보안 모듈입니다." },
+    { q: "패스워드 저장 시 권장되는 방법은?", options: ["평문 저장", "단순 MD5 해시", "Salt + bcrypt 해시", "Base64 인코딩"], answer: 2, explanation: "Salt와 bcrypt 같은 느린 해시 함수를 함께 사용하는 것이 패스워드 저장의 권장 방법입니다." },
+    { q: "ASLR이 방어하는 공격은?", options: ["SQL Injection", "XSS", "버퍼 오버플로우", "CSRF"], answer: 2, explanation: "ASLR은 메모리 주소를 무작위화하여 버퍼 오버플로우 등 메모리 기반 공격을 어렵게 만듭니다." },
+    { q: "윈도우에서 보안 이벤트 로그를 확인하는 도구는?", options: ["Task Manager", "Event Viewer", "Registry Editor", "Device Manager"], answer: 1, explanation: "Event Viewer(이벤트 뷰어)는 윈도우의 보안, 시스템, 응용 프로그램 로그를 확인하는 도구입니다." },
+  ],
+  "4과목: 애플리케이션 보안": [
+    { q: "SQL Injection 방어에 가장 효과적인 방법은?", options: ["입력값 길이 제한", "Prepared Statement 사용", "HTTPS 적용", "방화벽 설치"], answer: 1, explanation: "Prepared Statement(매개변수화 쿼리)는 SQL Injection을 근본적으로 차단합니다." },
+    { q: "저장형(Stored) XSS의 특징은?", options: ["악성 스크립트가 URL에 포함", "악성 스크립트가 서버 DB에 저장", "클라이언트 DOM을 조작", "응답 즉시 실행됨"], answer: 1, explanation: "저장형 XSS는 악성 스크립트가 DB에 저장되어 다수의 사용자에게 지속적으로 영향을 미칩니다." },
+    { q: "CSRF 공격을 방어하는 방법으로 가장 적합한 것은?", options: ["입력값 검증", "CSRF 토큰 사용", "HTTPS 적용", "쿠키 암호화"], answer: 1, explanation: "CSRF 토큰은 요청마다 고유한 값을 포함시켜 위조된 요청을 차단하는 가장 효과적인 CSRF 방어 방법입니다." },
+    { q: "OWASP Top 10에서 인증 관련 취약점은?", options: ["Injection", "Broken Authentication", "Sensitive Data Exposure", "XXE"], answer: 1, explanation: "Broken Authentication(취약한 인증)은 OWASP Top 10의 주요 항목으로 세션 관리, 자격증명 취약점을 포함합니다." },
+    { q: "HTTP의 보안 헤더 중 XSS 방어에 사용되는 것은?", options: ["Strict-Transport-Security", "Content-Security-Policy", "X-Frame-Options", "X-Content-Type-Options"], answer: 1, explanation: "Content-Security-Policy(CSP) 헤더는 허용된 스크립트 소스를 제한하여 XSS 공격을 방어합니다." },
+    { q: "세션 하이재킹 방어 방법이 아닌 것은?", options: ["세션 ID를 길고 무작위하게 생성", "HTTPS 사용", "세션 만료 시간 설정", "GET 방식으로 세션 ID 전달"], answer: 3, explanation: "GET 방식으로 세션 ID를 URL에 포함하면 노출 위험이 크므로, 세션 ID는 쿠키로 전달해야 합니다." },
+    { q: "파일 업로드 취약점 방어 방법으로 옳지 않은 것은?", options: ["확장자 화이트리스트 검사", "파일 크기 제한", "업로드 디렉터리에 실행 권한 부여", "MIME 타입 검사"], answer: 2, explanation: "업로드 디렉터리에 실행 권한을 부여하면 업로드된 악성 파일이 실행될 수 있어 위험합니다." },
+    { q: "SSL Stripping 공격의 목적은?", options: ["SSL 인증서 위조", "HTTPS를 HTTP로 다운그레이드", "SSL 키 탈취", "인증서 폐기"], answer: 1, explanation: "SSL Stripping은 HTTPS 연결을 HTTP로 강제 다운그레이드하여 트래픽을 평문으로 도청하는 공격입니다." },
+    { q: "OAuth 2.0의 주요 목적은?", options: ["데이터 암호화", "서드파티 앱의 권한 위임", "사용자 인증", "세션 관리"], answer: 1, explanation: "OAuth 2.0은 사용자가 직접 자격증명을 공유하지 않고 서드파티 앱에 제한된 권한을 위임하는 프레임워크입니다." },
+    { q: "디렉토리 트래버설 공격에서 사용되는 문자열은?", options: ["../", "<script>", "' OR '1'='1", "%00"], answer: 0, explanation: "../(상위 디렉터리 이동)를 이용해 웹 루트 외부의 파일에 접근하는 공격이 디렉터리 트래버설입니다." },
+  ],
+  "5과목: 정보보안 관리 및 법규": [
+    { q: "위험 분석에서 ALE의 계산식은?", options: ["자산가치 × 취약성", "단일예상손실(SLE) × 연간발생빈도(ARO)", "위협 × 취약성 × 자산가치", "보호대책 비용 / 위험감소량"], answer: 1, explanation: "ALE(연간예상손실) = SLE(단일예상손실) × ARO(연간발생빈도)로 계산합니다." },
+    { q: "정보보호 관리체계(ISMS) 인증의 법적 근거는?", options: ["개인정보보호법", "정보통신망법", "전자서명법", "사이버보안법"], answer: 1, explanation: "ISMS 인증은 정보통신망 이용촉진 및 정보보호 등에 관한 법률(정보통신망법)에 근거합니다." },
+    { q: "ISO/IEC 27001은 무엇에 관한 표준인가?", options: ["소프트웨어 품질", "정보보호 관리체계", "네트워크 보안", "암호화 알고리즘"], answer: 1, explanation: "ISO/IEC 27001은 정보보호 관리체계(ISMS) 수립, 운영, 유지에 관한 국제 표준입니다." },
+    { q: "개인정보 처리방침에 반드시 포함되어야 할 내용이 아닌 것은?", options: ["수집 항목 및 목적", "보유 기간", "제3자 제공 현황", "개인정보 담당자 연봉"], answer: 3, explanation: "개인정보 처리방침에는 수집 항목/목적, 보유 기간, 제3자 제공 등을 명시해야 하지만 담당자 연봉은 해당 없습니다." },
+    { q: "BCP에서 RTO의 의미는?", options: ["복구 목표 시점", "목표 복구 시간", "백업 주기", "재해 선언 기준"], answer: 1, explanation: "RTO(Recovery Time Objective)는 재해 발생 후 시스템을 복구해야 하는 목표 시간입니다." },
+    { q: "정보보호 위험 처리 방법 중 보험 가입을 통해 손실을 전가하는 방식은?", options: ["위험 회피", "위험 감소", "위험 전가", "위험 수용"], answer: 2, explanation: "위험 전가(Transfer)는 보험 가입이나 아웃소싱을 통해 위험의 재무적 결과를 제3자에게 이전하는 방법입니다." },
+    { q: "개인정보보호법상 민감정보에 해당하지 않는 것은?", options: ["유전자 정보", "범죄 경력", "이름과 주소", "성적 지향"], answer: 2, explanation: "이름과 주소는 일반 개인정보입니다. 유전자 정보, 범죄 경력, 성적 지향 등은 민감정보에 해당합니다." },
+    { q: "포렌식 조사에서 '연계 보관성(Chain of Custody)'의 목적은?", options: ["증거 암호화", "증거의 무결성 및 신뢰성 유지", "증거 복제", "증거 분석 속도 향상"], answer: 1, explanation: "연계 보관성은 증거가 수집부터 제출까지 변조 없이 유지되었음을 입증하여 법적 증거 능력을 확보합니다." },
+    { q: "PDCA 사이클에서 'C'에 해당하는 것은?", options: ["Plan(계획)", "Do(실행)", "Check(검토)", "Act(개선)"], answer: 2, explanation: "PDCA 사이클은 Plan(계획) → Do(실행) → Check(검토/점검) → Act(개선) 순서로 진행됩니다." },
+    { q: "사회공학 공격(Social Engineering)에 대한 설명으로 올바른 것은?", options: ["기술적 취약점을 이용한 공격", "사람의 심리를 이용해 정보를 탈취하는 공격", "네트워크 취약점 공격", "소프트웨어 버그를 이용한 공격"], answer: 1, explanation: "사회공학 공격은 기술이 아닌 사람의 심리를 이용해 기밀 정보를 획득하는 공격입니다." },
+  ],
+};
+
+const PARTS = Object.keys(allQuestions);
+const PART_COLORS = ["#4f8ef7","#10b981","#8b5cf6","#f59e0b","#ef4444"];
+
+const s = {
+  wrap: { minHeight:'100vh', background:THEME.bg, padding:'0 0 40px' },
+  header: { background:'#1a1a2e', color:'#fff', padding:'18px 24px', display:'flex', alignItems:'center', gap:12 },
+  shield: { fontSize:24 },
+  htitle: { fontSize:18, fontWeight:700, letterSpacing:'-0.3px' },
+  hsub: { fontSize:12, color:'#9ca3af', marginTop:2 },
+  container: { maxWidth:640, margin:'0 auto', padding:'24px 16px' },
+  card: { background:THEME.card, borderRadius:16, border:`1px solid ${THEME.border}`, padding:'24px 20px', marginBottom:16 },
+  sectionTitle: { fontSize:13, fontWeight:600, color:THEME.textMuted, textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:12 },
+  partBtn: (on, color) => ({
+    display:'flex', alignItems:'center', justifyContent:'space-between', width:'100%',
+    padding:'12px 16px', borderRadius:10, marginBottom:8, cursor:'pointer',
+    background: on ? color+'18' : THEME.surface,
+    border: `1.5px solid ${on ? color : THEME.border}`,
+    transition:'all 0.15s'
+  }),
+  partLabel: (on, color) => ({ fontSize:14, fontWeight:600, color: on ? color : THEME.text }),
+  partCount: (on, color) => ({ fontSize:12, color: on ? color : THEME.textMuted }),
+  summaryBox: { background:THEME.surface, borderRadius:10, padding:'12px 16px', display:'flex', gap:20, flexWrap:'wrap' },
+  summaryItem: { fontSize:13, color:THEME.textSub },
+  summaryVal: { fontWeight:700, color:THEME.text },
+  startBtn: { width:'100%', padding:'14px', borderRadius:12, background:'#1a1a2e', color:'#fff', fontSize:16, fontWeight:700, cursor:'pointer', marginTop:8, border:'none' },
+  // quiz
+  qTop: { display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 },
+  partBadge: (color) => ({ fontSize:11, fontWeight:700, color:'#fff', background:color, padding:'3px 10px', borderRadius:20 }),
+  qNum: { fontSize:13, color:THEME.textMuted },
+  timer: (color) => ({ fontSize:16, fontWeight:700, color }),
+  progressBar: (pct, color) => ({
+    height:4, borderRadius:2, background:THEME.surface, marginBottom:3, overflow:'hidden',
+    position:'relative'
+  }),
+  progressFill: (pct, color) => ({ height:'100%', width:`${pct}%`, background:color, borderRadius:2, transition:'width 0.3s' }),
+  question: { fontSize:17, fontWeight:600, color:THEME.text, lineHeight:1.65, margin:'18px 0 16px' },
+  optBtn: (state) => {
+    let bg = THEME.surface, border = `1.5px solid ${THEME.border}`, color = THEME.text;
+    if (state === 'correct') { bg='#dcfce7'; border='2px solid #16a34a'; color='#15803d'; }
+    if (state === 'wrong') { bg='#fee2e2'; border='2px solid #dc2626'; color='#b91c1c'; }
+    if (state === 'neutral-revealed') { bg=THEME.surface; border=`1.5px solid ${THEME.border}`; color=THEME.textMuted; }
+    return { display:'flex', alignItems:'center', width:'100%', padding:'13px 16px', borderRadius:10, marginBottom:8, cursor: state==='idle'?'pointer':'default', background:bg, border, transition:'all 0.15s', textAlign:'left' };
+  },
+  optNum: (state) => ({ fontWeight:700, minWidth:26, fontSize:14, color: state==='correct'?'#15803d': state==='wrong'?'#b91c1c': THEME.textMuted }),
+  optText: (state) => ({ fontSize:14, flex:1, color: state==='correct'?'#15803d': state==='wrong'?'#b91c1c': state==='neutral-revealed'?THEME.textMuted: THEME.text }),
+  badge: (type) => ({ fontSize:11, fontWeight:700, marginLeft:8, padding:'2px 8px', borderRadius:10,
+    color: type==='O'?'#15803d':'#b91c1c', background: type==='O'?'#bbf7d0':'#fecaca' }),
+  expBox: { background:THEME.infoLight, border:`1px solid ${THEME.info}33`, borderRadius:10, padding:'12px 14px', margin:'4px 0 12px' },
+  expLabel: { fontSize:11, fontWeight:700, color:THEME.info, marginBottom:4 },
+  expText: { fontSize:13, color:'#0369a1', lineHeight:1.6 },
+  nextBtn: { width:'100%', padding:'13px', borderRadius:12, background:'#1a1a2e', color:'#fff', fontSize:15, fontWeight:700, cursor:'pointer', border:'none' },
+  // result
+  resultGrid: { display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:10, marginBottom:20 },
+  metricCard: { background:THEME.surface, borderRadius:12, padding:'14px', textAlign:'center' },
+  metricLabel: { fontSize:12, color:THEME.textMuted, marginBottom:4 },
+  metricVal: (c) => ({ fontSize:22, fontWeight:800, color: c||THEME.text }),
+  wrongCard: { background:THEME.card, border:`1.5px solid ${THEME.dangerBorder}`, borderRadius:12, padding:'14px 16px', marginBottom:10 },
+  wrongPart: { fontSize:11, fontWeight:700, color:THEME.danger, marginBottom:4 },
+  wrongQ: { fontSize:13, fontWeight:600, color:THEME.text, marginBottom:6, lineHeight:1.5 },
+  wrongAns: { fontSize:12, color:THEME.success, marginBottom:4, fontWeight:600 },
+  wrongExp: { fontSize:12, color:THEME.textSub, lineHeight:1.5 },
+  btnRow: { display:'flex', gap:10, marginTop:16 },
+  outlineBtn: { flex:1, padding:'12px', borderRadius:12, background:'transparent', border:`1.5px solid ${THEME.borderStrong}`, color:THEME.text, fontSize:14, fontWeight:600, cursor:'pointer' },
+  fillBtn: { flex:1, padding:'12px', borderRadius:12, background:'#1a1a2e', color:'#fff', fontSize:14, fontWeight:700, cursor:'pointer', border:'none' },
+};
+
+function App() {
+  const [mode, setMode] = useState("home");
+  const [selectedParts, setSelectedParts] = useState(PARTS);
+  const [questions, setQuestions] = useState([]);
+  const [idx, setIdx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [score, setScore] = useState(0);
+  const [wrongList, setWrongList] = useState([]);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const [timerActive, setTimerActive] = useState(false);
+
+  useEffect(() => {
+    if (!timerActive || mode !== "quiz") return;
+    if (timeLeft <= 0) { handleSelect(-1); return; }
+    const t = setTimeout(() => setTimeLeft(v => v - 1), 1000);
+    return () => clearTimeout(t);
+  }, [timeLeft, timerActive, mode]);
+
+  const startQuiz = () => {
+    let pool = [];
+    selectedParts.forEach(p => allQuestions[p].forEach(q => pool.push({...q, part:p})));
+    pool = pool.sort(() => Math.random() - 0.5);
+    setQuestions(pool); setIdx(0); setSelected(null); setScore(0); setWrongList([]);
+    setTimeLeft(30); setTimerActive(true); setMode("quiz");
+  };
+
+  const handleSelect = (i) => {
+    if (selected !== null) return;
+    setSelected(i); setTimerActive(false);
+    if (i === questions[idx].answer) setScore(s => s + 1);
+    else setWrongList(w => [...w, idx]);
+  };
+
+  const next = () => {
+    if (idx + 1 >= questions.length) { setMode("result"); return; }
+    setIdx(i => i+1); setSelected(null); setTimeLeft(30); setTimerActive(true);
+  };
+
+  const togglePart = (p) => setSelectedParts(prev =>
+    prev.includes(p) ? (prev.length > 1 ? prev.filter(x => x !== p) : prev) : [...prev, p]
+  );
+
+  const totalQ = selectedParts.reduce((s, p) => s + allQuestions[p].length, 0);
+
+  if (mode === "home") return (
+    <div style={s.wrap}>
+      <div style={s.header}>
+        <span style={s.shield}>🛡️</span>
+        <div>
+          <div style={s.htitle}>정보보안기사 필기 퀴즈</div>
+          <div style={s.hsub}>5개 과목 · 총 50문제 · 과목 선택 가능</div>
+        </div>
+      </div>
+      <div style={s.container}>
+        <div style={s.card}>
+          <div style={s.sectionTitle}>과목 선택</div>
+          {PARTS.map((p, pi) => {
+            const on = selectedParts.includes(p);
+            const col = PART_COLORS[pi];
+            return (
+              <button key={p} style={s.partBtn(on, col)} onClick={() => togglePart(p)}>
+                <div style={{display:'flex', alignItems:'center', gap:10}}>
+                  <span style={{width:10, height:10, borderRadius:'50%', background: on ? col : THEME.border, display:'inline-block'}}/>
+                  <span style={s.partLabel(on, col)}>{p}</span>
+                </div>
+                <span style={s.partCount(on, col)}>{allQuestions[p].length}문제 {on ? '✓' : ''}</span>
+              </button>
+            );
+          })}
+          <div style={{...s.summaryBox, marginTop:4}}>
+            <span style={s.summaryItem}>선택 과목 <strong style={s.summaryVal}>{selectedParts.length}개</strong></span>
+            <span style={s.summaryItem}>총 문제수 <strong style={s.summaryVal}>{totalQ}문제</strong></span>
+            <span style={s.summaryItem}>문제당 <strong style={s.summaryVal}>30초</strong></span>
+            <span style={s.summaryItem}>합격 기준 <strong style={s.summaryVal}>60점 이상</strong></span>
+          </div>
+          <button style={s.startBtn} onClick={startQuiz}>시험 시작 →</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (mode === "result") {
+    const pct = Math.round((score / questions.length) * 100);
+    const passed = pct >= 60;
+    const partStats = {};
+    PARTS.forEach(p => { partStats[p] = {total:0, correct:0}; });
+    questions.forEach((q, i) => { if(partStats[q.part]){ partStats[q.part].total++; if(!wrongList.includes(i)) partStats[q.part].correct++; }});
+    return (
+      <div style={s.wrap}>
+        <div style={s.header}>
+          <span style={s.shield}>🛡️</span>
+          <div>
+            <div style={s.htitle}>시험 결과</div>
+            <div style={s.hsub}>정보보안기사 필기 퀴즈</div>
+          </div>
+        </div>
+        <div style={s.container}>
+          <div style={s.card}>
+            <div style={s.resultGrid}>
+              <div style={s.metricCard}><div style={s.metricLabel}>점수</div><div style={s.metricVal()}>{score}/{questions.length}</div></div>
+              <div style={s.metricCard}><div style={s.metricLabel}>정답률</div><div style={s.metricVal()}>{pct}%</div></div>
+              <div style={s.metricCard}><div style={s.metricLabel}>합격 여부</div><div style={s.metricVal(passed?THEME.success:THEME.danger)}>{passed?'합격':'불합격'}</div></div>
+            </div>
+            <div style={s.sectionTitle}>과목별 성적</div>
+            {selectedParts.map((p, pi) => {
+              const st = partStats[p]; if(!st||st.total===0) return null;
+              const pp = Math.round((st.correct/st.total)*100);
+              const col = PART_COLORS[pi];
+              return (
+                <div key={p} style={{marginBottom:10}}>
+                  <div style={{display:'flex', justifyContent:'space-between', marginBottom:5}}>
+                    <span style={{fontSize:13, color:THEME.text}}>{p}</span>
+                    <span style={{fontSize:13, fontWeight:700, color:col}}>{st.correct}/{st.total} ({pp}%)</span>
+                  </div>
+                  <div style={s.progressBar(pp, col)}>
+                    <div style={s.progressFill(pp, col)}/>
+                  </div>
+                </div>
+              );
+            })}
+            <div style={s.btnRow}>
+              <button style={s.outlineBtn} onClick={() => setMode("home")}>과목 선택</button>
+              <button style={s.fillBtn} onClick={startQuiz}>다시 풀기</button>
+            </div>
+          </div>
+          {wrongList.length > 0 && (
+            <div style={s.card}>
+              <div style={s.sectionTitle}>틀린 문제 복습 ({wrongList.length}개)</div>
+              {wrongList.map(wi => (
+                <div key={wi} style={s.wrongCard}>
+                  <div style={s.wrongPart}>{questions[wi].part}</div>
+                  <div style={s.wrongQ}>Q{wi+1}. {questions[wi].q}</div>
+                  <div style={s.wrongAns}>✓ 정답: {questions[wi].options[questions[wi].answer]}</div>
+                  <div style={s.wrongExp}>{questions[wi].explanation}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Quiz
+  const q = questions[idx];
+  const partIdx = PARTS.indexOf(q.part);
+  const partColor = PART_COLORS[partIdx] || PART_COLORS[0];
+  const timerColor = timeLeft > 15 ? THEME.success : timeLeft > 7 ? THEME.warning : THEME.danger;
+  const progressPct = Math.round(((idx+1)/questions.length)*100);
+
+  return (
+    <div style={s.wrap}>
+      <div style={s.header}>
+        <span style={s.shield}>🛡️</span>
+        <div>
+          <div style={s.htitle}>정보보안기사 필기 퀴즈</div>
+          <div style={s.hsub}>{q.part}</div>
+        </div>
+      </div>
+      <div style={s.container}>
+        <div style={s.card}>
+          <div style={s.qTop}>
+            <span style={s.partBadge(partColor)}>{q.part.split(':')[0]}</span>
+            <span style={s.qNum}>{idx+1} / {questions.length}</span>
+            <span style={s.timer(timerColor)}>{timeLeft < 0 ? 0 : timeLeft}초</span>
+          </div>
+          <div style={s.progressBar()}>
+            <div style={{...s.progressFill(progressPct, '#d1d5db'), background:'#d1d5db'}}/>
+          </div>
+          <div style={s.progressBar()}>
+            <div style={s.progressFill(Math.max(0,(timeLeft/30)*100), timerColor)}/>
+          </div>
+          <div style={s.question}>{q.q}</div>
+          {q.options.map((opt, i) => {
+            const revealed = selected !== null;
+            let state = 'idle';
+            if (revealed) {
+              if (i === q.answer) state = 'correct';
+              else if (i === selected) state = 'wrong';
+              else state = 'neutral-revealed';
+            }
+            return (
+              <button key={i} style={s.optBtn(state)} onClick={() => handleSelect(i)} disabled={revealed}>
+                <span style={s.optNum(state)}>{'①②③④'[i]}</span>
+                <span style={s.optText(state)}>{opt}</span>
+                {revealed && i === q.answer && <span style={s.badge('O')}>정답</span>}
+                {revealed && i === selected && i !== q.answer && <span style={s.badge('X')}>오답</span>}
+              </button>
+            );
+          })}
+          {selected !== null && (
+            <>
+              <div style={s.expBox}>
+                <div style={s.expLabel}>해설</div>
+                <div style={s.expText}>{q.explanation}</div>
+              </div>
+              <button style={s.nextBtn} onClick={next}>
+                {idx+1 >= questions.length ? '결과 보기 →' : '다음 문제 →'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
